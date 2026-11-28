@@ -1,9 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Timeline } from "./ui/timeline";
-import { Badge } from "./ui/badge";
-import { Card } from "./ui/card";
 import { GraduationCap, Briefcase, ChevronDown } from "lucide-react";
 import { cn } from "../lib/utils";
 
@@ -94,119 +91,92 @@ const entries: ExperienceEntry[] = [
   },
 ];
 
-function ExperienceCard({ entry }: { entry: ExperienceEntry }) {
-  const [open, setOpen] = useState(false);
-  const hasDetails = Boolean(entry.description || entry.tags?.length);
-  const Icon = entry.icon === "grad" ? GraduationCap : Briefcase;
+export function ExperienceList() {
+  const [openTitle, setOpenTitle] = useState<string | null>(null);
 
   return (
-    <Card className="w-full p-0">
-      <button
-        type="button"
-        onClick={() => hasDetails && setOpen((prev) => !prev)}
-        className={cn(
-          "flex w-full items-start justify-between gap-3 p-6 text-left",
-          hasDetails && "cursor-pointer",
-        )}
-        aria-expanded={open}
-      >
-        <div className="flex items-start gap-3 min-w-0">
-          {entry.logo && (
-            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-              <img
-                src={entry.logo}
-                alt=""
-                aria-hidden="true"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          )}
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <h3 className="text-lg font-semibold truncate">{entry.title}</h3>
-            </div>
-            <div className="mt-1 flex items-center gap-2">
-              {entry.org && <Badge variant="secondary">{entry.org}</Badge>}
-              {entry.subtitle && (
-                <span className="text-sm font-medium text-muted-foreground">
-                  {entry.subtitle}
-                </span>
+    <ul className="-mx-2 flex flex-col">
+      {entries.map((entry) => {
+        const hasDetails = Boolean(entry.description || entry.tags?.length);
+        const open = openTitle === entry.title;
+        const Icon = entry.icon === "grad" ? GraduationCap : Briefcase;
+
+        return (
+          <li key={entry.title}>
+            <button
+              type="button"
+              onClick={() => hasDetails && setOpenTitle(open ? null : entry.title)}
+              aria-expanded={hasDetails ? open : undefined}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors",
+                hasDetails ? "cursor-pointer hover:bg-foreground/[0.05]" : "cursor-default",
               )}
-              {entry.extraLogo && (
-                <img
-                  src={entry.extraLogo.src}
-                  alt={entry.extraLogo.alt}
-                  className="h-4 w-auto object-contain opacity-70"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
+                {entry.logo ? (
+                  <img src={entry.logo} alt="" aria-hidden="true" className="h-full w-full object-cover" />
+                ) : (
+                  <Icon className="h-4 w-4 text-muted-foreground" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold">{entry.title}</div>
+                <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                  {entry.org ?? entry.subtitle}
+                  <span className="sm:hidden">· {entry.date}</span>
+                  {entry.extraLogo && (
+                    <img
+                      src={entry.extraLogo.src}
+                      alt={entry.extraLogo.alt}
+                      className="h-3 w-auto object-contain opacity-70"
+                    />
+                  )}
+                </div>
+              </div>
+              <span className="hidden shrink-0 whitespace-nowrap text-xs text-muted-foreground sm:inline">
+                {entry.date}
+              </span>
+              {hasDetails && (
+                <ChevronDown
+                  className={cn(
+                    "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300",
+                    open && "rotate-180",
+                  )}
                 />
               )}
-            </div>
-          </div>
-        </div>
+            </button>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Badge variant="outline" className="text-xs whitespace-nowrap">
-            {entry.date}
-          </Badge>
-          {hasDetails && (
-            <ChevronDown
-              className={cn(
-                "h-4 w-4 text-muted-foreground transition-transform duration-300",
-                open && "rotate-180",
-              )}
-            />
-          )}
-        </div>
-      </button>
-
-      {hasDetails && (
-        <div
-          className="grid transition-all duration-300 ease-in-out"
-          style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
-        >
-          <div className="overflow-hidden">
-            <div className="px-6 pb-6">
-              {entry.description && (
-                <p className="text-muted-foreground">{entry.description}</p>
-              )}
-              {entry.tags && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {entry.tags.map((skill) => (
-                    <Badge key={skill} variant="outline">
-                      {skill}
-                    </Badge>
-                  ))}
+            {hasDetails && (
+              <div
+                className="grid transition-all duration-300 ease-in-out"
+                style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-2 pb-3 pl-14">
+                    {entry.description && (
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        {entry.description}
+                      </p>
+                    )}
+                    {entry.tags && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {entry.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-foreground/10 px-2 py-0.5 text-[11px] text-muted-foreground"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </Card>
-  );
-}
-
-export function Experience() {
-  const timelineData = entries.map((entry) => ({
-    content: <ExperienceCard key={entry.title} entry={entry} />,
-  }));
-
-  return (
-    <section className="py-24 md:py-32">
-      <div className="container px-4 md:px-6">
-        <div className="mb-12">
-          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-            Experience & Education
-          </h2>
-          <p className="mt-4 text-muted-foreground">
-            2+ years of professional experience in the software industry
-          </p>
-        </div>
-
-        <div className="mx-auto w-full">
-          <Timeline data={timelineData} />
-        </div>
-      </div>
-    </section>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

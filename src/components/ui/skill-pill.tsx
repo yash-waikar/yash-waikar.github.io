@@ -1,16 +1,21 @@
 "use client";
 
 import { motion } from "motion/react";
+import { cn } from "../../lib/utils";
 
 type SkillPillProps = {
   skillName: string;
   icon?: React.ReactNode;
+  className?: string;
 };
 
-export function SkillPill({ skillName, icon }: SkillPillProps) {
+export function SkillPill({ skillName, icon, className }: SkillPillProps) {
   return (
     <motion.div
-      className="glass flex w-fit cursor-default items-center gap-2 overflow-hidden rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-foreground/10"
+      className={cn(
+        "glass flex w-fit cursor-default items-center gap-2 overflow-hidden rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-foreground/10",
+        className,
+      )}
       initial="rest"
       whileHover="hover"
       animate="rest"

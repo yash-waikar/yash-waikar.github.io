@@ -46,38 +46,19 @@ const skillGroups = [
   },
 ];
 
-export function Skills() {
+export function SkillsList() {
   return (
-    <section className="py-24 md:py-32">
-      <div className="container px-4 md:px-6">
-        <div className="mb-12">
-          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
-            Skills
-          </h2>
-          <p className="mt-4 text-muted-foreground">
-            I know some things, always learning more.
-          </p>
-        </div>
-
-        <div className="mx-auto w-full space-y-8">
-          {skillGroups.map((group) => (
-            <div key={group.title}>
-              <h3 className="mb-3 text-sm font-medium text-muted-foreground">
-                {group.title}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {group.skills.map((skill) => (
-                  <SkillPill
-                    key={skill.name}
-                    skillName={skill.name}
-                    icon={skill.icon}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    <div className="flex flex-wrap gap-1.5">
+      {skillGroups
+        .flatMap((group) => group.skills)
+        .map((skill) => (
+          <SkillPill
+            key={skill.name}
+            skillName={skill.name}
+            icon={skill.icon}
+            className="gap-1.5 px-2 py-1 text-xs"
+          />
+        ))}
+    </div>
   );
 }

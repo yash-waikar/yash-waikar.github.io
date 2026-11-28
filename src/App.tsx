@@ -3,11 +3,7 @@ import { motion } from "motion/react";
 import { ThemeProvider } from "./components/theme-provider";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { Navbar } from "./components/navbar";
-import { Hero } from "./components/hero";
-import { About } from "./components/about";
-import { Projects } from "./components/project";
-import { Publications } from "./components/publications";
-import { Experience } from "./components/experience";
+import { Bento } from "./components/bento";
 import { Footer } from "./components/footer";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { ScrollZoomBackground } from "./components/scroll-zoom-background";
@@ -20,29 +16,44 @@ function App() {
   const [activeSection, setActiveSection] = useState("home");
   const [revealed, setRevealed] = useState(false);
 
+  // Most tiles share the first screen, so the active link follows whichever
+  // section has scrolled past a line near the top, and stays "home" at the top.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { threshold: 0.4 },
-    );
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (window.scrollY < 24) {
+        setActiveSection("home");
+        return;
+      }
+      const line = window.innerHeight * 0.3;
+      let current = "home";
+      for (const id of SECTIONS) {
+        const element = document.getElementById(id);
+        if (element && element.getBoundingClientRect().top <= line) current = id;
+      }
+      setActiveSection(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
 
-    SECTIONS.forEach((id) => {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    });
-
-    return () => observer.disconnect();
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    element?.scrollIntoView({ behavior: "smooth" });
+    if (id === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -65,24 +76,8 @@ function App() {
         >
           <Navbar activeSection={activeSection} onNavClick={scrollToSection} />
 
-          <main className="w-full pt-24">
-            <div id="home">
-              <Hero revealed={revealed} />
-            </div>
-
-            <div id="projects">
-              <Projects />
-            </div>
-            <div id="publications">
-              <Publications />
-            </div>
-            <div id="experience">
-              <Experience />
-            </div>
-
-            <div id="about">
-              <About />
-            </div>
+          <main className="w-full pt-24 sm:pt-28">
+            <Bento revealed={revealed} />
             <Footer />
           </main>
         </motion.div>

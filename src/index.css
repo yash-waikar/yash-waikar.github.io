@@ -167,3 +167,13 @@
       0 8px 32px rgba(0, 0, 0, 0.16);
   }
 }
+
+/* Countdown fill on the active project dot; its end advances the deck. */
+@keyframes deck-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.deck-progress {
+  transform-origin: left;
+  animation: deck-progress 5s linear forwards;
+}
