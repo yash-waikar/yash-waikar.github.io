@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { Check, Copy, Github, Linkedin, Mail } from "lucide-react";
 
 import { cn } from "../lib/utils";
-import { TextShimmer } from "./ui/shimmer-text";
 import { ProjectsDeck } from "./project";
 import { ExperienceList } from "./experience";
 import { LatestPublication } from "./publications";
@@ -102,9 +101,9 @@ export function Bento({ revealed }: { revealed: boolean }) {
           id="about"
           order={0}
           revealed={revealed}
-          className="md:col-span-2 lg:col-start-1 lg:row-start-1"
+          className="min-h-[150px] items-center justify-center md:col-span-2 lg:col-start-1 lg:row-start-1 lg:min-h-[210px]"
         >
-          <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
+          <h1 className="text-center text-[clamp(2rem,10vw,2.4rem)] font-bold tracking-tighter sm:text-6xl">
             <motion.span
               id="hero-name"
               className="inline-block"
@@ -118,24 +117,7 @@ export function Bento({ revealed }: { revealed: boolean }) {
             >
               Yash Waikar.
             </motion.span>
-            <br />
-            <motion.span
-              className="inline-flex flex-wrap items-baseline gap-x-2"
-              initial={{ opacity: 0, y: 8 }}
-              animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-              transition={{ delay: 0.55, duration: 0.6, ease: EASE_OUT }}
-            >
-              <span className="relative inline-flex">
-                <TextShimmer>Software</TextShimmer>
-              </span>
-              <span>Engineer.</span>
-            </motion.span>
           </h1>
-          <p className="mt-auto max-w-xl pt-4 text-sm leading-relaxed text-muted-foreground">
-            I build production AI systems with human-in-the-loop workflows,
-            designed to stay transparent, explainable, and auditable. Based in
-            Northern Virginia; outside of work, I compose music.
-          </p>
         </Tile>
 
         <Tile
