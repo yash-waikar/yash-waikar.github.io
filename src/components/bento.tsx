@@ -38,7 +38,7 @@ function Tile({
       id={id}
       aria-label={title}
       className={cn(
-        "glass-panel flex min-w-0 scroll-mt-28 flex-col rounded-2xl p-5",
+        "glass-panel flex min-w-0 flex-col rounded-2xl p-5",
         className,
       )}
       initial={{ opacity: 0, y: offset }}
@@ -95,7 +95,7 @@ function CopyEmailButton() {
 
 export function Bento({ revealed }: { revealed: boolean }) {
   return (
-    <div id="home" className="container scroll-mt-28 px-4 md:px-6">
+    <div id="home" className="container px-4 md:px-6">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Tile
           id="about"
