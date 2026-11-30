@@ -118,6 +118,14 @@ export function Bento({ revealed }: { revealed: boolean }) {
               Yash Waikar.
             </motion.span>
           </h1>
+          <motion.p
+            className="mt-3 max-w-md text-balance text-center text-sm text-muted-foreground"
+            initial={{ opacity: 0, y: 6 }}
+            animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+            transition={{ delay: 0.6, duration: 0.6, ease: EASE_OUT }}
+          >
+            Building production AI with humans in the loop.
+          </motion.p>
         </Tile>
 
         <Tile
