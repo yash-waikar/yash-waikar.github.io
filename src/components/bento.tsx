@@ -158,7 +158,7 @@ export function Bento({ revealed }: { revealed: boolean }) {
             </div>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            Working with two Fortune 50 companies to help small businesses
+            Working with two Fortune 500 companies to help small businesses
             safely adopt agentic AI.
           </p>
         </Tile>
