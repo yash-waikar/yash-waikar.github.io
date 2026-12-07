@@ -126,7 +126,7 @@ function ProjectCard({
             "absolute inset-0 h-full w-full object-cover",
             project.imageType === "screenshot"
               ? "object-top"
-              : "object-center mix-blend-screen",
+              : "object-center dark:mix-blend-screen",
           )}
           style={{
             maskImage: "linear-gradient(to bottom, black 55%, transparent 100%)",

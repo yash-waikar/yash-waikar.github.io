@@ -2,10 +2,10 @@
 
 export function GrainyGradientBackground() {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#0a0f1f]">
+    <div className="relative h-full w-full overflow-hidden bg-white dark:bg-[#0a0f1f]">
       {/* Color blobs — navy, orange, and mauve, matching a grainy mesh-gradient look */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 hidden dark:block"
         style={{
           background: `
             radial-gradient(55% 45% at 12% 15%, rgba(30,44,74,0.95) 0%, rgba(30,44,74,0.5) 45%, transparent 75%),
@@ -18,7 +18,7 @@ export function GrainyGradientBackground() {
 
       {/* Film-grain overlay */}
       <svg
-        className="absolute inset-0 h-full w-full opacity-[0.45] mix-blend-overlay"
+        className="absolute inset-0 hidden h-full w-full opacity-[0.45] mix-blend-overlay dark:block"
         aria-hidden="true"
       >
         <filter id="grain-noise">
