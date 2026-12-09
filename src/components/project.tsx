@@ -55,6 +55,7 @@ const projects: Project[] = [
     image: "/assets/img/agentcafe-screenshot.png",
     imageType: "screenshot",
     imagePosition: "0% 87%",
+    demo: "https://agent-cafe-rho.vercel.app",
   },
 ];
 
