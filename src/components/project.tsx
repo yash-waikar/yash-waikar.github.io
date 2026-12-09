@@ -51,7 +51,8 @@ const projects: Project[] = [
     title: "Agent Café",
     description:
       "A hosted MCP server that gives your stuck AI agent the best matches from solved problems.",
-    image: "/assets/img/project-img9.png",
+    image: "/assets/img/agentcafe-screenshot.png",
+    imageType: "screenshot",
   },
 ];
 
