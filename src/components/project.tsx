@@ -26,6 +26,7 @@ type Project = {
   description: string;
   image: string;
   imageType?: "logo" | "screenshot";
+  imagePosition?: string;
   status?: "live" | "building" | "discontinued";
   github?: string;
   demo?: string | null;
@@ -53,6 +54,7 @@ const projects: Project[] = [
       "A hosted MCP server that gives your stuck AI agent the best matches from solved problems.",
     image: "/assets/img/agentcafe-screenshot.png",
     imageType: "screenshot",
+    imagePosition: "0% 87%",
   },
 ];
 
@@ -130,6 +132,7 @@ function ProjectCard({
               : "object-center mix-blend-screen",
           )}
           style={{
+            objectPosition: project.imagePosition,
             maskImage: "linear-gradient(to bottom, black 55%, transparent 100%)",
             WebkitMaskImage:
               "linear-gradient(to bottom, black 55%, transparent 100%)",
