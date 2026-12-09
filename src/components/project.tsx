@@ -52,7 +52,7 @@ const projects: Project[] = [
     title: "Agent Café",
     description:
       "A hosted MCP server that gives your stuck AI agent the best matches from solved problems.",
-    image: "/assets/img/agentcafe-screenshot.png",
+    image: "/assets/img/agentcafe-landing.png",
     imageType: "screenshot",
     imagePosition: "0% 87%",
     demo: "https://agent-cafe-rho.vercel.app",
