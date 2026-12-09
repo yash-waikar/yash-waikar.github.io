@@ -13,7 +13,7 @@ function App() {
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <ThemeProvider defaultTheme="light">
+    <ThemeProvider defaultTheme="dark">
       <TooltipProvider>
         {/* Persistent background — visible from first paint, continues
             unbroken from the loading intro into the revealed site. */}
