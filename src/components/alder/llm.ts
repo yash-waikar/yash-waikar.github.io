@@ -1,6 +1,7 @@
-// Set the Worker's address here (or in REACT_APP_ALDER_API_URL when building).
-// While it is empty, Alder uses her scripted answers instead of the AI.
-export const ALDER_API_URL = process.env.REACT_APP_ALDER_API_URL || "";
+// Alder's Cloudflare Worker. If it is empty or unreachable, Alder uses her
+// scripted answers instead of the AI.
+export const ALDER_API_URL =
+  process.env.REACT_APP_ALDER_API_URL || "https://alder.yashwaikar.workers.dev";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
