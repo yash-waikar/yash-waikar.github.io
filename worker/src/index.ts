@@ -1,7 +1,6 @@
 // Alder's brain: a tiny Cloudflare Worker that answers questions about Yash with
 // Workers AI. The facts and instructions live here, on the server, so visitors
-// can't read or change them. The site calls this Worker; it needs a Workers AI
-// binding named AI.
+// can't read or change them. The AI binding is declared in cloudflare.config.ts.
 
 const ALLOWED_ORIGINS = [
   "https://yashwaikar.com",
@@ -61,81 +60,85 @@ Rules:
 FACTS:
 ${FACTS}`;
 
-const recent = new Map();
+type ChatMessage = { role: "user" | "assistant"; content: string };
 
-function json(body, status, headers) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...headers, "Content-Type": "application/json" },
-  });
+const recent = new Map<string, number[]>();
+
+function json(body: unknown, status: number, headers: Record<string, string>): Response {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { ...headers, "Content-Type": "application/json" },
+	});
 }
 
-function tooMany(ip) {
-  const now = Date.now();
-  const hits = (recent.get(ip) || []).filter((t) => now - t < 60000);
-  hits.push(now);
-  recent.set(ip, hits);
-  if (recent.size > 5000) recent.clear();
-  return hits.length > RATE_LIMIT;
+function tooMany(ip: string): boolean {
+	const now = Date.now();
+	const hits = (recent.get(ip) ?? []).filter((t) => now - t < 60000);
+	hits.push(now);
+	recent.set(ip, hits);
+	if (recent.size > 5000) recent.clear();
+	return hits.length > RATE_LIMIT;
 }
 
-function cleanMessages(input) {
-  if (!Array.isArray(input)) return [];
-  return input
-    .filter(
-      (m) =>
-        m &&
-        (m.role === "user" || m.role === "assistant") &&
-        typeof m.content === "string" &&
-        m.content.trim(),
-    )
-    .slice(-MAX_MESSAGES)
-    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, MAX_CHARS) }));
+function cleanMessages(input: unknown): ChatMessage[] {
+	if (!Array.isArray(input)) return [];
+	const clean: ChatMessage[] = [];
+	for (const m of input) {
+		if (
+			m &&
+			(m.role === "user" || m.role === "assistant") &&
+			typeof m.content === "string" &&
+			m.content.trim()
+		) {
+			clean.push({ role: m.role, content: m.content.trim().slice(0, MAX_CHARS) });
+		}
+	}
+	return clean.slice(-MAX_MESSAGES);
 }
 
 export default {
-  async fetch(request, env) {
-    const origin = request.headers.get("Origin") || "";
-    const allowed = ALLOWED_ORIGINS.includes(origin);
-    const cors = {
-      "Access-Control-Allow-Origin": allowed ? origin : ALLOWED_ORIGINS[0],
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      Vary: "Origin",
-    };
+	async fetch(request: Request, env: Env): Promise<Response> {
+		const origin = request.headers.get("Origin") ?? "";
+		const allowed = ALLOWED_ORIGINS.includes(origin);
+		const cors: Record<string, string> = {
+			"Access-Control-Allow-Origin": allowed ? origin : ALLOWED_ORIGINS[0],
+			"Access-Control-Allow-Methods": "POST, OPTIONS",
+			"Access-Control-Allow-Headers": "Content-Type",
+			Vary: "Origin",
+		};
 
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    // Opening the Worker's address in a browser shows this, so you can tell it's running.
-    if (request.method === "GET") return json({ ok: true, name: "Alder is awake" }, 200, cors);
-    if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, cors);
-    if (!allowed) return json({ error: "Forbidden" }, 403, cors);
+		if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+		// Opening the Worker's address in a browser shows this, so you can tell it's running.
+		if (request.method === "GET") return json({ ok: true, name: "Alder is awake" }, 200, cors);
+		if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, cors);
+		if (!allowed) return json({ error: "Forbidden" }, 403, cors);
 
-    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    if (tooMany(ip)) return json({ error: "Too many requests" }, 429, cors);
+		const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+		if (tooMany(ip)) return json({ error: "Too many requests" }, 429, cors);
 
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return json({ error: "Invalid JSON" }, 400, cors);
-    }
-    const messages = cleanMessages(body && body.messages);
-    if (!messages.length || messages[messages.length - 1].role !== "user") {
-      return json({ error: "Send at least one user message" }, 400, cors);
-    }
+		let body: { messages?: unknown } | null;
+		try {
+			body = await request.json();
+		} catch {
+			return json({ error: "Invalid JSON" }, 400, cors);
+		}
+		const messages = cleanMessages(body?.messages);
+		if (!messages.length || messages[messages.length - 1].role !== "user") {
+			return json({ error: "Send at least one user message" }, 400, cors);
+		}
 
-    try {
-      const stream = await env.AI.run(MODEL, {
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        stream: true,
-        max_tokens: 320,
-        temperature: 0.4,
-      });
-      return new Response(stream, {
-        headers: { ...cors, "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
-      });
-    } catch (err) {
-      return json({ error: "AI unavailable" }, 503, cors);
-    }
-  },
-};
+		try {
+			const stream = await env.AI.run(MODEL, {
+				messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+				stream: true,
+				max_tokens: 320,
+				temperature: 0.4,
+			});
+			return new Response(stream as unknown as ReadableStream, {
+				headers: { ...cors, "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
+			});
+		} catch {
+			return json({ error: "AI unavailable" }, 503, cors);
+		}
+	},
+} satisfies ExportedHandler<Env>;
