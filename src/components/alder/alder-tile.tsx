@@ -10,6 +10,7 @@ import { EmailForm } from "../ui/email-form";
 import { sendEmail, type EmailData } from "../../services/emailService";
 import { AlderAvatar, type AlderMood } from "./alder-avatar";
 import { GREETING, SUGGESTIONS, answerFor } from "./knowledge";
+import { ALDER_API_URL, streamAnswer, type ChatMessage } from "./llm";
 
 const SLEEP_AFTER_MS = 45000;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -30,6 +31,7 @@ export function AlderAssistant() {
   const [isEmailLoading, setIsEmailLoading] = useState(false);
 
   const busy = useRef(false);
+  const history = useRef<ChatMessage[]>([]);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -95,11 +97,49 @@ export function AlderAssistant() {
       setAnswer("");
       setPhase("thinking");
 
-      const result = answerFor(q);
-      await sleep(650 + Math.random() * 450);
+      const scripted = answerFor(q);
+
+      // Resume and contact requests always open the email form.
+      if (scripted.intent) {
+        await sleep(650 + Math.random() * 450);
+        if (!alive.current) return;
+        setEmailForm({ isOpen: true, requestType: scripted.intent });
+        await say(scripted.text, scripted.happy);
+        busy.current = false;
+        return;
+      }
+
+      if (ALDER_API_URL) {
+        try {
+          let text = "";
+          const turn: ChatMessage = { role: "user", content: q };
+          await streamAnswer([...history.current, turn].slice(-6), (token) => {
+            if (!alive.current) return;
+            text += token;
+            setPhase("talking");
+            setAnswer(text);
+          });
+          if (!text.trim()) throw new Error("empty answer");
+          history.current = [...history.current, turn, { role: "assistant" as const, content: text }].slice(-6);
+          if (alive.current && scripted.happy) {
+            setPhase("happy");
+            await sleep(1500);
+          }
+          if (alive.current) setPhase("idle");
+          busy.current = false;
+          return;
+        } catch {
+          if (!alive.current) return;
+          setAnswer("");
+          setPhase("thinking");
+        }
+      } else {
+        await sleep(650 + Math.random() * 450);
+      }
+
+      // No AI connected, or it failed: use the scripted answer.
       if (!alive.current) return;
-      if (result.intent) setEmailForm({ isOpen: true, requestType: result.intent });
-      await say(result.text, result.happy);
+      await say(scripted.text, scripted.happy);
       busy.current = false;
     },
     [say],
@@ -231,6 +271,11 @@ export function AlderAssistant() {
             <ArrowUp className="h-4 w-4" />
           </button>
         </form>
+        {ALDER_API_URL && (
+          <p className="-mt-1 text-center text-[11px] text-muted-foreground">
+            Alder is an AI and can make mistakes.
+          </p>
+        )}
       </div>
 
       {typeof document !== "undefined" &&
