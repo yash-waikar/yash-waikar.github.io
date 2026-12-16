@@ -7,7 +7,6 @@ import { Footer } from "./components/footer";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { ScrollZoomBackground } from "./components/scroll-zoom-background";
 import { BottomScrollBlur } from "./components/bottom-scroll-blur";
-import { GrainOverlay } from "./components/grain-overlay";
 import "./index.css";
 
 function App() {
@@ -22,7 +21,6 @@ function App() {
           <ScrollZoomBackground />
         </div>
         <div className="fixed inset-0 -z-10 bg-background/55 pointer-events-none" />
-        <GrainOverlay />
         <BottomScrollBlur />
 
         <LoadingScreen onReveal={() => setRevealed(true)} />
