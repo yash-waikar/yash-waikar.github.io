@@ -8,7 +8,7 @@ import { cn } from "../lib/utils";
 import { ProjectsDeck } from "./project";
 import { ExperienceList } from "./experience";
 import { LatestPublication } from "./publications";
-import { SkillsList } from "./skills";
+import { AlderAssistant } from "./alder/alder-tile";
 import { GitHubContributions } from "./github-contributions";
 
 const EMAIL = "yashpwaikar@gmail.com";
@@ -199,9 +199,18 @@ export function Bento({ revealed }: { revealed: boolean }) {
         </Tile>
 
         <Tile
+          id="alder"
+          order={4}
+          revealed={revealed}
+          className="md:col-span-2 lg:col-start-3 lg:row-start-3"
+        >
+          <AlderAssistant />
+        </Tile>
+
+        <Tile
           id="experience"
           title="Experience & Education"
-          order={4}
+          order={5}
           revealed={revealed}
           className="md:col-span-2 lg:col-start-1 lg:row-start-3"
         >
@@ -210,7 +219,7 @@ export function Bento({ revealed }: { revealed: boolean }) {
 
         <Tile
           title="Publication"
-          order={5}
+          order={6}
           revealed={revealed}
           className="lg:col-span-2 lg:col-start-1 lg:row-start-4"
         >
@@ -218,20 +227,10 @@ export function Bento({ revealed }: { revealed: boolean }) {
         </Tile>
 
         <Tile
-          id="skills"
-          title="Tech stack"
-          order={6}
-          revealed={revealed}
-          className="lg:col-span-2 lg:col-start-3 lg:row-start-4"
-        >
-          <SkillsList />
-        </Tile>
-
-        <Tile
           title="GitHub activity"
           order={7}
           revealed={revealed}
-          className="md:col-span-2 lg:col-start-3 lg:row-start-3"
+          className="md:col-span-2 lg:col-start-3 lg:row-start-4"
         >
           <GitHubContributions
             username="yash-waikar"
